@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="Simulado interativo e comentado PC-PR 2026 — Agente de Polícia Judiciária — padrão FGV.">
+  <title>Operação PC-PR — Simulado Interativo e Comentado</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <section id="startScreen" class="start-screen">
+      <div class="start-card">
+        <div class="eyebrow">PC-PR 2026 • Agente de Polícia Judiciária • Padrão FGV</div>
+        <h1>Simulado Interativo</h1>
+        <p class="lead">100 questões autorais e adaptadas em formato de caderno FGV, com casos contextualizados, cinco alternativas, correção integral e ranking.</p>
+
+        <div class="public-stats" aria-label="Estatísticas públicas do simulado">
+          <div><strong id="statViews">—</strong><span>acessos</span></div>
+          <div><strong id="statStarts">—</strong><span>iniciados</span></div>
+          <div><strong id="statFinishes">—</strong><span>finalizados</span></div>
+        </div>
+
+        <label for="candidateName">Nome do candidato</label>
+        <input id="candidateName" maxlength="60" autocomplete="name" placeholder="Digite o nome que aparecerá no ranking">
+
+        <h2>Escolha o modo</h2>
+        <div class="mode-grid">
+          <button class="mode-choice selected" data-mode="training" type="button">
+            <span class="mode-icon">📘</span>
+            <strong>Treinamento comentado</strong>
+            <small>Ao marcar uma alternativa, o gabarito e o comentário completo aparecem automaticamente. Ideal para estudo ativo.</small>
+          </button>
+          <button class="mode-choice" data-mode="exam" type="button">
+            <span class="mode-icon">⏱️</span>
+            <strong>Simulado real</strong>
+            <small>Sem gabarito ou explicação durante a prova. A correção completa aparece somente ao finalizar.</small>
+          </button>
+        </div>
+
+        <h2>Escolha por qual matéria começar</h2>
+        <div id="startBlocks" class="block-grid"></div>
+        <button id="startButton" class="primary large" disabled>Iniciar simulado</button>
+        <p class="small-note">O progresso, as anotações e as respostas ficam salvos automaticamente neste navegador. O ranking global funciona quando o Supabase é conectado.</p>
+      </div>
+    </section>
+
+    <div id="examShell" class="exam-shell hidden">
+      <aside class="sidebar">
+        <div class="brand">OPERAÇÃO<br><strong>PC-PR</strong></div>
+        <div class="candidate-panel">
+          <span>Candidato</span>
+          <strong id="sidebarName">—</strong>
+          <small id="sidebarMode">Treinamento • correção imediata</small>
+        </div>
+        <div class="sidebar-metrics">
+          <div><span>Respondidas</span><strong id="answeredMetric">0/100</strong></div>
+          <div><span>Tempo</span><strong id="timerMetric">00:00:00</strong></div>
+        </div>
+        <nav id="disciplineNav" class="discipline-nav" aria-label="Blocos de matérias"></nav>
+        <div class="sidebar-controls" aria-label="Controles do simulado">
+          <button id="audioToggleButton" class="sidebar-control" type="button" aria-pressed="true">🔊 Vozes ativadas</button>
+          <button id="restartAttemptButton" class="sidebar-control danger" type="button">↻ Reiniciar tentativa</button>
+        </div>
+        <button id="finishButton" class="finish-button">Finalizar prova</button>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <div class="topbar-kicker"><span class="eyebrow" id="questionBlock">Conhecimentos Gerais</span><span class="exam-edition">SIMULADO 06 • 2026</span></div>
+            <h2 id="disciplineTitle">Língua Portuguesa</h2>
+          </div>
+          <div class="top-actions">
+            <button id="bookmarkButton" class="ghost" type="button">☆ Marcar revisão</button>
+            <button id="togglePalette" class="ghost" type="button">Mapa de questões</button>
+            <button id="saveButton" class="ghost" type="button">Salvar</button>
+          </div>
+        </header>
+
+        <section id="palette" class="palette hidden"></section>
+
+        <article class="question-card">
+          <div class="question-meta">
+            <span id="questionNumber">Questão 1 de 100</span>
+            <span id="questionSubject">Assunto</span>
+            <span id="questionLevel">Nível</span>
+          </div>
+
+          <section id="passageCard" class="passage-card hidden" aria-label="Texto-base">
+            <div id="passageTitle" class="passage-title"></div>
+            <div id="passageText" class="passage-text"></div>
+          </section>
+
+          <div class="paper-section-label">Situação-problema</div>
+          <div id="questionContext" class="question-context"></div>
+          <div class="paper-section-label command-label">Comando</div>
+          <div id="questionStatement" class="question-statement"></div>
+
+          <div class="source-card">
+            <span class="source-label">Referência da adaptação</span>
+            <div id="questionSource" class="question-source"></div>
+          </div>
+
+          <div id="options" class="options" role="radiogroup" aria-label="Alternativas"></div>
+          <div id="answerStatus" class="answer-status hidden"></div>
+
+          <div id="trainingActions" class="training-actions hidden">
+            <button id="explanationButton" class="explanation-button" type="button">Exibir correção comentada</button>
+            <button id="changeAnswerButton" class="secondary hidden" type="button">Alterar minha resposta</button>
+          </div>
+
+          <section id="teacherComment" class="teacher-comment hidden" aria-live="polite"></section>
+
+          <details class="notes-card">
+            <summary>Minha anotação desta questão</summary>
+            <textarea id="questionNotes" rows="4" maxlength="1500" placeholder="Registre a regra, a pegadinha ou o ponto que precisa revisar..."></textarea>
+            <small>A anotação é salva automaticamente neste navegador.</small>
+          </details>
+        </article>
+
+        <div class="exam-nav">
+          <button id="prevButton" class="secondary" type="button">← Anterior</button>
+          <button id="nextButton" class="primary" type="button">Próxima →</button>
+        </div>
+      </main>
+    </div>
+
+    <section id="resultScreen" class="result-screen hidden">
+      <div class="result-wrap">
+        <div class="result-hero">
+          <div class="eyebrow">Resultado final</div>
+          <h1 id="resultName">Candidato</h1>
+          <div class="score-ring"><strong id="resultScore">0</strong><span>/100</span></div>
+          <p id="resultMessage"></p>
+          <div class="result-actions">
+            <button id="reviewButton" class="primary" type="button">Revisar questões comentadas</button>
+            <button id="restartButton" class="secondary" type="button">Nova tentativa</button>
+          </div>
+        </div>
+        <div class="result-grid">
+          <section class="result-card"><h2>Desempenho por matéria</h2><div id="disciplineResults"></div></section>
+          <section class="result-card"><h2>Ranking geral</h2><p id="rankingStatus" class="small-note"></p><div id="ranking"></div></section>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="confirmModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="finishTitle">
+    <div class="modal-card">
+      <h2 id="finishTitle">Finalizar o simulado?</h2>
+      <p id="finishSummary"></p>
+      <div class="modal-actions">
+        <button id="cancelFinish" class="secondary" type="button">Continuar prova</button>
+        <button id="confirmFinish" class="finish-button" type="button">Finalizar agora</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="questions.js"></script>
+  <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
